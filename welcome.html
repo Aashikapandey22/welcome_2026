@@ -1,0 +1,199 @@
+    <!DOCTYPE html>
+    <html lang="en">
+    <head>
+    <meta charset="UTF-8">
+    <title>BRUTAL NEW YEAR</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+    * { margin:0; padding:0; }
+
+    body {
+    height:100vh;
+    background:#000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+    font-family:'IBM Plex Mono', monospace;
+    }
+
+    canvas {
+    background:#000;
+    border:20px solid #fff;
+    box-shadow:-20px 20px 0 #ff00ff, 20px -20px 0 #00ffff;
+    }
+    </style>
+    </head>
+
+    <body>
+    <canvas id="canvas"></canvas>
+
+    <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+
+    function resize(){
+    canvas.width = Math.min(1400, window.innerWidth-100);
+    canvas.height = Math.min(900, window.innerHeight-100);
+    }
+    resize();
+    window.addEventListener("resize", resize);
+
+    /* ---------- CONFETTI ---------- */
+
+    const confetti = Array.from({length:120}, () => ({
+    x: Math.random()*canvas.width,
+    y: Math.random()*canvas.height,
+    size: Math.random()*8+4,
+    speed: Math.random()*3+1,
+    rot: Math.random()*Math.PI
+    }));
+
+    const accents = ["#ff00ff","#00ffff","#ffff00","#00ff88"];
+
+    /* ---------- FIREWORK BURSTS ---------- */
+
+    const bursts = [];
+
+    function spawnBurst(){
+    const x = Math.random()*canvas.width;
+    const y = Math.random()*canvas.height*0.6;
+    for(let i=0;i<40;i++){
+        bursts.push({
+        x,y,
+        vx:(Math.random()-0.5)*6,
+        vy:(Math.random()-0.5)*6,
+        life:60,
+        color:accents[Math.floor(Math.random()*accents.length)]
+        });
+    }
+    }
+
+    setInterval(spawnBurst, 900);
+
+    /* ---------- BACKGROUND ---------- */
+
+    function drawGrid(){
+    ctx.strokeStyle="rgba(255,255,255,0.07)";
+    ctx.lineWidth=2;
+    for(let x=0;x<canvas.width;x+=70){
+        ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,canvas.height); ctx.stroke();
+    }
+    for(let y=0;y<canvas.height;y+=70){
+        ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke();
+    }
+    }
+
+    /* ---------- CONFETTI DRAW ---------- */
+
+    function drawConfetti(){
+    confetti.forEach((c,i)=>{
+        ctx.save();
+        ctx.translate(c.x,c.y);
+        ctx.rotate(c.rot);
+
+        ctx.fillStyle = accents[i%accents.length];
+        ctx.fillRect(-c.size/2,-c.size/2,c.size,c.size);
+
+        ctx.restore();
+
+        c.y += c.speed;
+        c.rot += 0.1;
+
+        if(c.y>canvas.height){
+        c.y=-10;
+        c.x=Math.random()*canvas.width;
+        }
+    });
+    }
+
+    /* ---------- FIREWORK DRAW ---------- */
+
+    function drawBursts(){
+    for(let i=bursts.length-1;i>=0;i--){
+        const p = bursts[i];
+        ctx.fillStyle = p.color;
+        ctx.fillRect(p.x,p.y,3,3);
+        p.x+=p.vx;
+        p.y+=p.vy;
+        p.life--;
+        if(p.life<=0) bursts.splice(i,1);
+    }
+    }
+
+    /* ---------- FLASH BARS ---------- */
+
+    function drawBars(){
+    if(Math.random()<0.08){
+        ctx.fillStyle = accents[Math.floor(Math.random()*accents.length)];
+        ctx.fillRect(0, Math.random()*canvas.height, canvas.width, 8);
+    }
+    }
+
+    /* ---------- TEXT ---------- */
+
+    let pulse = 0;
+
+    function drawText(){
+    pulse += 0.05;
+    const scale = 1 + Math.sin(pulse)*0.05;
+
+    ctx.save();
+    ctx.translate(canvas.width/2, canvas.height/2);
+    ctx.scale(scale, scale);
+
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+
+    ctx.font="900 120px IBM Plex Mono";
+    ctx.strokeStyle="#ff00ff";
+    ctx.lineWidth=8;
+    ctx.fillStyle="#fff";
+    ctx.strokeText("HAPPY",0,-120);
+    ctx.fillText("HAPPY",0,-120);
+
+    ctx.font="900 140px IBM Plex Mono";
+    ctx.strokeStyle="#00ffff";
+    ctx.fillStyle="#fff";
+    ctx.strokeText("NEW YEAR",0,0);
+    ctx.fillText("NEW YEAR",0,0);
+
+    ctx.font="900 120px IBM Plex Mono";
+    ctx.fillStyle="#ffff00";
+    ctx.strokeStyle="#fff";
+    ctx.lineWidth=6;
+    ctx.strokeText("2026",0,120);
+    ctx.fillText("2026",0,120);
+
+    ctx.restore();
+
+    ctx.font="700 22px Space Mono";
+    ctx.fillStyle="#fff";
+    ctx.fillText("[ BRUTAL ENERGY ONLY ]", canvas.width/2, canvas.height/2+200);
+    }
+
+    /* ---------- ANIMATE ---------- */
+
+    function animate(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+
+    ctx.fillStyle="#000";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+
+    drawGrid();
+    drawConfetti();
+    drawBursts();
+    drawBars();
+    drawText();
+
+    requestAnimationFrame(animate);
+    }
+
+    animate();
+    </script>
+    </body>
+    </html>
+
+
